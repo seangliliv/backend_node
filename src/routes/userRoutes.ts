@@ -6,6 +6,7 @@ import {
   updateUser,
   deleteUser,
 } from "../controllers/userController";
+import { authorize } from "../middleware/authorize";
 
 const router = Router();
 
@@ -13,6 +14,9 @@ const router = Router();
  * @swagger
  * components:
  *   schemas:
+ *     Role:
+ *       type: string
+ *       enum: [ADMIN, USER]
  *     User:
  *       type: object
  *       properties:
@@ -25,6 +29,8 @@ const router = Router();
  *         email:
  *           type: string
  *           example: john@example.com
+ *         role:
+ *           $ref: '#/components/schemas/Role'
  *         createdAt:
  *           type: string
  *           format: date-time
@@ -43,67 +49,72 @@ const router = Router();
  *         email:
  *           type: string
  *           example: john@example.com
+ *         role:
+ *           $ref: '#/components/schemas/Role'
  */
 
 /**
  * @swagger
  * /api/users:
  *   get:
- *     summary: Get all users
+ *     summary: Get all users (ADMIN only)
  *     tags: [Users]
+ *     parameters:
+ *       - in: header
+ *         name: x-user-role
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [ADMIN, USER]
  *     responses:
  *       200:
  *         description: List of users
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 data:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/User'
+ *       403:
+ *         description: Forbidden
  */
-router.get("/", getUsers);
+router.get("/", authorize("ADMIN"), getUsers);
 
 /**
  * @swagger
  * /api/users/{id}:
  *   get:
- *     summary: Get user by ID
+ *     summary: Get user by ID (ADMIN, USER)
  *     tags: [Users]
  *     parameters:
+ *       - in: header
+ *         name: x-user-role
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [ADMIN, USER]
  *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: integer
- *         example: 1
  *     responses:
  *       200:
  *         description: User found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 data:
- *                   $ref: '#/components/schemas/User'
  *       404:
  *         description: User not found
+ *       403:
+ *         description: Forbidden
  */
-router.get("/:id", getUserById);
+router.get("/:id", authorize("ADMIN", "USER"), getUserById);
 
 /**
  * @swagger
  * /api/users:
  *   post:
- *     summary: Create a new user
+ *     summary: Create a new user (ADMIN only)
  *     tags: [Users]
+ *     parameters:
+ *       - in: header
+ *         name: x-user-role
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [ADMIN, USER]
  *     requestBody:
  *       required: true
  *       content:
@@ -113,31 +124,29 @@ router.get("/:id", getUserById);
  *     responses:
  *       201:
  *         description: User created
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 data:
- *                   $ref: '#/components/schemas/User'
+ *       403:
+ *         description: Forbidden
  */
-router.post("/", createUser);
+router.post("/", authorize("ADMIN"), createUser);
 
 /**
  * @swagger
  * /api/users/{id}:
  *   put:
- *     summary: Update a user
+ *     summary: Update a user (ADMIN only)
  *     tags: [Users]
  *     parameters:
+ *       - in: header
+ *         name: x-user-role
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [ADMIN, USER]
  *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: integer
- *         example: 1
  *     requestBody:
  *       required: true
  *       content:
@@ -147,39 +156,39 @@ router.post("/", createUser);
  *     responses:
  *       200:
  *         description: User updated
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 data:
- *                   $ref: '#/components/schemas/User'
+ *       403:
+ *         description: Forbidden
  *       404:
  *         description: User not found
  */
-router.put("/:id", updateUser);
+router.put("/:id", authorize("ADMIN"), updateUser);
 
 /**
  * @swagger
  * /api/users/{id}:
  *   delete:
- *     summary: Delete a user
+ *     summary: Delete a user (ADMIN only)
  *     tags: [Users]
  *     parameters:
+ *       - in: header
+ *         name: x-user-role
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [ADMIN, USER]
  *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: integer
- *         example: 1
  *     responses:
  *       200:
  *         description: User deleted
+ *       403:
+ *         description: Forbidden
  *       404:
  *         description: User not found
  */
-router.delete("/:id", deleteUser);
+router.delete("/:id", authorize("ADMIN"), deleteUser);
 
 export default router;

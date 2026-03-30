@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { prisma } from "../db";
+import { Role } from "@prisma/client";
 
 export const getUsers = async (_req: Request, res: Response, next: NextFunction) => {
   try {
@@ -26,8 +27,14 @@ export const getUserById = async (req: Request, res: Response, next: NextFunctio
 
 export const createUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { name, email } = req.body;
-    const user = await prisma.user.create({ data: { name, email } });
+    const { name, email, role } = req.body;
+    const user = await prisma.user.create({
+      data: {
+        name,
+        email,
+        role: role ?? Role.USER,
+      },
+    });
     res.status(201).json({ success: true, data: user });
   } catch (err) {
     next(err);
@@ -37,10 +44,10 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
 export const updateUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = parseInt(req.params.id as string);
-    const { name, email } = req.body;
+    const { name, email, role } = req.body;
     const user = await prisma.user.update({
       where: { id },
-      data: { name, email },
+      data: { name, email, role },
     });
     res.json({ success: true, data: user });
   } catch (err) {
