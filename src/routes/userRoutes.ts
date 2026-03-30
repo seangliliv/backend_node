@@ -42,6 +42,7 @@ const router = Router();
  *       required:
  *         - name
  *         - email
+ *         - password
  *       properties:
  *         name:
  *           type: string
@@ -49,6 +50,23 @@ const router = Router();
  *         email:
  *           type: string
  *           example: john@example.com
+ *         password:
+ *           type: string
+ *           example: secret123
+ *         role:
+ *           $ref: '#/components/schemas/Role'
+ *     UpdateUserInput:
+ *       type: object
+ *       properties:
+ *         name:
+ *           type: string
+ *           example: John Doe
+ *         email:
+ *           type: string
+ *           example: john@example.com
+ *         password:
+ *           type: string
+ *           example: newpassword123
  *         role:
  *           $ref: '#/components/schemas/Role'
  */
@@ -152,7 +170,7 @@ router.post("/", authorize("ADMIN"), createUser);
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/CreateUserInput'
+ *             $ref: '#/components/schemas/UpdateUserInput'
  *     responses:
  *       200:
  *         description: User updated
