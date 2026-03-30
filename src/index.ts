@@ -2,6 +2,7 @@ import express from "express";
 import * as dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import userRoutes from "./routes/userRoutes";
+import authRoutes from "./routes/authRoutes";
 import { errorHandler } from "./middleware/errorHandler";
 import { prisma } from "./db";
 import { swaggerSpec } from "./swagger";
@@ -24,6 +25,7 @@ app.get("/health", (_req, res) => {
 
 // Routes
 app.use("/api/users", userRoutes);
+app.use("/api/auth", authRoutes);
 
 // Error handler
 app.use(errorHandler);

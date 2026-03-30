@@ -6,6 +6,7 @@ import {
   updateUser,
   deleteUser,
 } from "../controllers/userController";
+import { authenticate } from "../middleware/authenticate";
 import { authorize } from "../middleware/authorize";
 
 const router = Router();
@@ -13,6 +14,11 @@ const router = Router();
 /**
  * @swagger
  * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
  *   schemas:
  *     Role:
  *       type: string
@@ -60,13 +66,10 @@ const router = Router();
  *       properties:
  *         name:
  *           type: string
- *           example: John Doe
  *         email:
  *           type: string
- *           example: john@example.com
  *         password:
  *           type: string
- *           example: newpassword123
  *         role:
  *           $ref: '#/components/schemas/Role'
  */
@@ -77,20 +80,17 @@ const router = Router();
  *   get:
  *     summary: Get all users (ADMIN only)
  *     tags: [Users]
- *     parameters:
- *       - in: header
- *         name: x-user-role
- *         required: true
- *         schema:
- *           type: string
- *           enum: [ADMIN, USER]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: List of users
+ *       401:
+ *         description: Unauthorized
  *       403:
  *         description: Forbidden
  */
-router.get("/", authorize("ADMIN"), getUsers);
+router.get("/", authenticate, authorize("ADMIN"), getUsers);
 
 /**
  * @swagger
@@ -98,13 +98,9 @@ router.get("/", authorize("ADMIN"), getUsers);
  *   get:
  *     summary: Get user by ID (ADMIN, USER)
  *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - in: header
- *         name: x-user-role
- *         required: true
- *         schema:
- *           type: string
- *           enum: [ADMIN, USER]
  *       - in: path
  *         name: id
  *         required: true
@@ -113,12 +109,14 @@ router.get("/", authorize("ADMIN"), getUsers);
  *     responses:
  *       200:
  *         description: User found
- *       404:
- *         description: User not found
+ *       401:
+ *         description: Unauthorized
  *       403:
  *         description: Forbidden
+ *       404:
+ *         description: User not found
  */
-router.get("/:id", authorize("ADMIN", "USER"), getUserById);
+router.get("/:id", authenticate, authorize("ADMIN", "USER"), getUserById);
 
 /**
  * @swagger
@@ -126,13 +124,8 @@ router.get("/:id", authorize("ADMIN", "USER"), getUserById);
  *   post:
  *     summary: Create a new user (ADMIN only)
  *     tags: [Users]
- *     parameters:
- *       - in: header
- *         name: x-user-role
- *         required: true
- *         schema:
- *           type: string
- *           enum: [ADMIN, USER]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -142,10 +135,12 @@ router.get("/:id", authorize("ADMIN", "USER"), getUserById);
  *     responses:
  *       201:
  *         description: User created
+ *       401:
+ *         description: Unauthorized
  *       403:
  *         description: Forbidden
  */
-router.post("/", authorize("ADMIN"), createUser);
+router.post("/", authenticate, authorize("ADMIN"), createUser);
 
 /**
  * @swagger
@@ -153,13 +148,9 @@ router.post("/", authorize("ADMIN"), createUser);
  *   put:
  *     summary: Update a user (ADMIN only)
  *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - in: header
- *         name: x-user-role
- *         required: true
- *         schema:
- *           type: string
- *           enum: [ADMIN, USER]
  *       - in: path
  *         name: id
  *         required: true
@@ -174,12 +165,14 @@ router.post("/", authorize("ADMIN"), createUser);
  *     responses:
  *       200:
  *         description: User updated
+ *       401:
+ *         description: Unauthorized
  *       403:
  *         description: Forbidden
  *       404:
  *         description: User not found
  */
-router.put("/:id", authorize("ADMIN"), updateUser);
+router.put("/:id", authenticate, authorize("ADMIN"), updateUser);
 
 /**
  * @swagger
@@ -187,13 +180,9 @@ router.put("/:id", authorize("ADMIN"), updateUser);
  *   delete:
  *     summary: Delete a user (ADMIN only)
  *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - in: header
- *         name: x-user-role
- *         required: true
- *         schema:
- *           type: string
- *           enum: [ADMIN, USER]
  *       - in: path
  *         name: id
  *         required: true
@@ -202,11 +191,13 @@ router.put("/:id", authorize("ADMIN"), updateUser);
  *     responses:
  *       200:
  *         description: User deleted
+ *       401:
+ *         description: Unauthorized
  *       403:
  *         description: Forbidden
  *       404:
  *         description: User not found
  */
-router.delete("/:id", authorize("ADMIN"), deleteUser);
+router.delete("/:id", authenticate, authorize("ADMIN"), deleteUser);
 
 export default router;
