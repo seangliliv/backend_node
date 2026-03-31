@@ -1,7 +1,8 @@
 import { Router } from "express";
-import { register, login, refresh } from "../controllers/authController";
+import { register, login, refresh, logout } from "../controllers/authController";
 import { validate } from "../middleware/validate";
 import { registerSchema, loginSchema, refreshTokenSchema } from "../schemas/authSchema";
+import { authenticate } from "../middleware/authenticate";
 
 const router = Router();
 
@@ -100,5 +101,21 @@ router.post("/login", validate(loginSchema), login);
  *         description: Invalid or expired refresh token
  */
 router.post("/refresh", validate(refreshTokenSchema), refresh);
+
+/**
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     summary: Logout current user
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Logged out successfully
+ *       401:
+ *         description: Unauthorized
+ */
+router.post("/logout", authenticate, logout);
 
 export default router;

@@ -115,3 +115,18 @@ export const refresh = async (req: Request, res: Response, next: NextFunction) =
     res.status(401).json({ success: false, message: "Invalid or expired refresh token" });
   }
 };
+
+export const logout = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.id;
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { refreshToken: null },
+    });
+
+    res.json({ success: true, message: "Logged out successfully" });
+  } catch (err) {
+    next(err);
+  }
+};
