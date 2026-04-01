@@ -1,4 +1,4 @@
-Stack:
+technology Stack:
 
 Runtime — Node.js + TypeScript
 Framework — Express
